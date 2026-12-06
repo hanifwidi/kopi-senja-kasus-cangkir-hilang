@@ -1,54 +1,66 @@
-// The screenshot scenes behind ?shot=cover|start|clue|play|end, and the ?selftest=1 check.
-// Each scene plays the real action functions forward from a fresh state, so the frame is what
-// a real game looks like at that moment and the same seed always gives the same frame.
+// Screenshot scenes behind ?shot=cover|start|letter|play|end, and the ?selftest=1 suite.
+// Every shot drives the real state functions forward from a fresh game so each screenshot
+// matches live gameplay byte-for-byte.
 //
-//   cover  mid-investigation hook: Oren has the heart, Brass Key is in the bag, Wooden Drawer
-//          is still locked and glowing — intriguing without spoiling the secret letter
-//   start  opening scene, intro dialogue, empty bag
-//   clue   after petting Oren twice: the heart shows and the hint points to the sugar jar
-//   play   drawer unlocked with the secret letter peeking out and gold starbursts
-//   end    the case solved: the win panel over the scene
+//   cover   hero frame: SUNSET COFFEE sign, worried Pakde, happy Oren with milk bowl & heart,
+//           Clue + Milk + Key in Detective Bag, intriguing mystery line (no letter spoiler)
+//   start   opening frame with hotspot hints cleanly displayed and empty Detective Bag
+//   letter  drawer unlocked with starbursts + wax-sealed Secret Letter & 3 deduction choices
+//   play    drawer freshly unlocked with wax-sealed envelope peeking out
+//   end     case solved: Pakde smiling happily, 3 stars Master Sleuth, all 4 clues in bag
 
 import {
   clearSelection,
   createState,
+  getProgress,
+  inspectProp,
   inspectSaucer,
   openDrawer,
   openSugarJar,
   petCat,
   restart,
   selectItem,
+  submitGuess,
+  takeMilk,
   talkToPakde,
+  toggleHints,
   toggleMute,
 } from './state.js';
 
-/** Set `state` to the named scene. */
+/** Stage `state` to the named screenshot scene. */
 export function stageShot(name, state) {
   restart(state);
-  if (name === 'clue') {
-    petCat(state);
-    petCat(state);
+  if (name === 'start') {
+    toggleHints(state);
     return;
   }
   if (name === 'cover') {
-    petCat(state);
+    inspectSaucer(state);
+    takeMilk(state);
+    selectItem(state, 'milk');
     petCat(state);
     openSugarJar(state);
     return;
   }
-  if (name === 'play' || name === 'end') {
-    petCat(state);
+  if (name === 'play' || name === 'letter' || name === 'end') {
+    inspectSaucer(state);
+    takeMilk(state);
+    selectItem(state, 'milk');
     petCat(state);
     openSugarJar(state);
     selectItem(state, 'key');
     openDrawer(state);
-    if (name === 'end') selectItem(state, 'letter');
+    if (name === 'letter') selectItem(state, 'letter');
+    if (name === 'end') {
+      selectItem(state, 'letter');
+      submitGuess(state, 'neighbor');
+    }
   }
 }
 
 /**
- * Play the whole game through the real action functions and check the state after each
- * step. Returns { pass, total, failures } — full coverage of the puzzle chain and edge cases.
+ * Play the entire game through the real action functions and verify every rule and edge case.
+ * Returns { pass, total, failures }.
  */
 export function runSelfTest() {
   const failures = [];
@@ -60,58 +72,54 @@ export function runSelfTest() {
 
   const state = createState();
 
-  // 1. A fresh game: empty bag, intro dialogue, nothing solved.
-  check('fresh: bag empty', !state.hasKey && !state.hasLetter);
-  check('fresh: intro dialogue', state.dialogue.text.includes("Pakde's lucky coffee cup is gone"));
+  // 1. Fresh state checks.
+  check('fresh: bag empty', !state.hasClue && !state.hasMilk && !state.hasKey && !state.hasLetter);
+  check('fresh: intro line', state.dialogue.text.includes("Pakde's lucky coffee cup vanished"));
 
-  // 2. Clicking empty inventory slots does nothing.
+  // 2. Empty inventory slots cannot be selected or opened.
+  check('bag: empty milk ignored', selectItem(state, 'milk') === null && state.selected === null);
   check('bag: empty key ignored', selectItem(state, 'key') === null && state.selected === null);
-  check('bag: empty letter ignored', selectItem(state, 'letter') === null && !state.won);
+  check('bag: empty letter ignored', selectItem(state, 'letter') === null && !state.readingLetter);
 
-  // 3. Talking to Pakde and inspecting the saucer give helpful feedback.
-  check('pakde: points to Oren', talkToPakde(state) === 'talk' && state.dialogue.text.includes('Oren'));
-  check('saucer: warm ring clue', inspectSaucer(state) === 'inspect' && state.dialogue.text.includes('saucer'));
+  // 3. Environmental props and NPC dialogue work cleanly.
+  check('pakde: worried intro', talkToPakde(state) === 'talk' && state.dialogue.text.includes('Oren'));
+  check('menu: gives milk hint', inspectProp(state, 'menu') === 'inspect' && state.dialogue.text.includes('warm milk'));
+  check('saucer: collects cinnamon clue', inspectSaucer(state) === 'found' && state.hasClue);
+  check('clue: examinable in bag', selectItem(state, 'clue') === 'inspect' && state.dialogue.text.includes('Cinnamon'));
 
-  // 4. Sugar jar cannot be bypassed before Oren gives the clue.
-  check('jar: gated before Oren clue', openSugarJar(state) === 'no-clue' && !state.hasKey);
+  // 4. Sugar jar cannot be bypassed before feeding Oren.
+  check('jar: gated before Oren', openSugarJar(state) === 'no-clue' && !state.hasKey);
 
-  // 5. First pet: greeting hinting to pet again, no heart yet.
-  petCat(state);
-  check('cat: first pet greets', state.dialogue.text.startsWith('Meow~') && !state.catPetted);
+  // 5. Oren wants warm milk before giving his clue.
+  check('cat: hungry greet', petCat(state) === 'greet' && state.orenHungry && !state.catPetted);
+  check('milk: picked up from counter', takeMilk(state) === 'clink' && state.hasMilk);
+  check('cat: asks to select milk', petCat(state) === 'need-select' && !state.catPetted);
+  check('milk: select sets holding', selectItem(state, 'milk') === 'select' && state.selected === 'milk');
+  check('cat: warm milk earns clue', petCat(state) === 'cat-happy' && state.catPetted && state.milkGiven);
 
-  // 6. Second pet: the heart appears and the hint names the sugar jar.
-  petCat(state);
-  check('cat: second pet hints', state.catPetted && state.dialogue.text.includes('sugar jar'));
-
-  // 7. The drawer is locked before the key is found.
+  // 6. Sugar jar -> Brass Key -> Wooden Drawer -> Secret Letter.
   check('drawer: locked without key', openDrawer(state) === 'locked' && !state.drawerOpen);
-
-  // 8. The sugar jar hides the Brass Key once Oren points there.
-  check('jar: key found', openSugarJar(state) === 'found' && state.hasKey);
-
-  // 9. The key must be selected before the drawer will open.
+  check('jar: reveals brass key', openSugarJar(state) === 'key-found' && state.hasKey);
   check('drawer: needs key selected', openDrawer(state) === 'need-select' && !state.drawerOpen);
+  check('key: select sets holding', selectItem(state, 'key') === 'select' && state.selected === 'key');
+  check('drawer: opens with key', openDrawer(state) === 'drawer-open' && state.drawerOpen && state.hasLetter);
 
-  // 10. Key selected, drawer opens, the Secret Letter joins the bag.
-  selectItem(state, 'key');
-  check('drawer: opens with key', openDrawer(state) === 'opened' && state.drawerOpen && state.hasLetter);
+  // 7. Secret Letter opens deduction modal; wrong guesses do not softlock; right guess wins.
+  check('letter: opens deduction modal', selectItem(state, 'letter') === 'paper' && state.readingLetter);
+  check('deduction: wrong guess retries', submitGuess(state, 'oren') === 'wrong' && !state.won && state.readingLetter);
+  check('deduction: correct guess wins', submitGuess(state, 'neighbor') === 'won' && state.won && !state.readingLetter);
+  check('pakde: joyful after win', talkToPakde(state) === 'talk' && state.dialogue.text.includes('cracked it'));
+  check('progress: tracks all 4 clues', getProgress(state).clues === 4);
 
-  // 11. Clicking the Secret Letter in the bag solves the case.
-  check('letter: bag click solves case', selectItem(state, 'letter') === 'won' && state.won);
-
-  // 12. Restart returns to the opening scene.
+  // 8. Restart, Hints, Mute, and Esc clear work reliably.
   restart(state);
-  check('restart: fresh again', !state.hasKey && !state.hasLetter && !state.won && state.dialogue.text.includes("Pakde's lucky coffee cup is gone"));
-
-  // 13. Mute flips, and Esc (clear selection) empties it.
-  const muted = toggleMute(state);
-  check('mute: flips', muted === true && toggleMute(state) === false);
-  petCat(state);
-  petCat(state);
-  openSugarJar(state);
-  selectItem(state, 'key');
+  check('restart: clean reset', !state.hasClue && !state.hasMilk && !state.hasKey && !state.won);
+  check('hints: toggles on and off', toggleHints(state) === true && toggleHints(state) === false);
+  check('mute: toggles on and off', toggleMute(state) === true && toggleMute(state) === false);
+  takeMilk(state);
+  selectItem(state, 'milk');
   clearSelection(state);
-  check('select: clears', state.selected === null);
+  check('esc: clears selection', state.selected === null);
 
   return { pass: failures.length === 0, total, failures };
 }

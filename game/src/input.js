@@ -1,20 +1,23 @@
-// Keyboard and pointer input. Hotspot clicks and the 1/2/3 keys call the same handler, so
-// keyboard and mouse play the identical game. K selects the Brass Key, L reads the Secret
-// Letter, R restarts, M mutes, Esc clears the selected inventory item. One-shot key presses
-// are queued as a small list the loop takes once, so a press between two frames is never lost
-// and never counted twice.
+// Keyboard and pointer input. Mouse clicks and keyboard shortcuts call the same state
+// actions: 1-5 trigger primary hotspots, K/L/C/W access bag items (or click slots),
+// H toggles hotspot hints, R restarts, M mutes, Esc closes the letter or cancels selection.
 
 export const ACTION_RESTART = 'restart';
 export const ACTION_MUTE = 'mute';
 export const ACTION_CLEAR = 'clear';
+export const ACTION_HINTS = 'hints';
 
 const HOTSPOT_KEYS = new Map([
   ['Digit1', 'cat'],
-  ['Digit2', 'jar'],
-  ['Digit3', 'drawer'],
+  ['Digit2', 'milk'],
+  ['Digit3', 'jar'],
+  ['Digit4', 'drawer'],
+  ['Digit5', 'saucer'],
   ['Numpad1', 'cat'],
-  ['Numpad2', 'jar'],
-  ['Numpad3', 'drawer'],
+  ['Numpad2', 'milk'],
+  ['Numpad3', 'jar'],
+  ['Numpad4', 'drawer'],
+  ['Numpad5', 'saucer'],
 ]);
 
 export function createInput(stage, onHotspot, onAction) {
@@ -25,11 +28,17 @@ export function createInput(stage, onHotspot, onAction) {
     if (HOTSPOT_KEYS.has(event.code)) {
       onHotspot(HOTSPOT_KEYS.get(event.code));
       event.preventDefault();
+    } else if (event.code === 'KeyW') {
+      onAction({ type: 'select', id: 'milk' });
+      event.preventDefault();
     } else if (event.code === 'KeyK') {
       onAction({ type: 'select', id: 'key' });
       event.preventDefault();
     } else if (event.code === 'KeyL') {
       onAction({ type: 'select', id: 'letter' });
+      event.preventDefault();
+    } else if (event.code === 'KeyH') {
+      queue.push(ACTION_HINTS);
       event.preventDefault();
     } else if (event.code === 'KeyR') {
       queue.push(ACTION_RESTART);
@@ -43,12 +52,28 @@ export function createInput(stage, onHotspot, onAction) {
     }
   });
 
-  // Clicks anywhere on the stage: a hotspot group (or anything inside it) fires its action;
-  // an inventory slot selects/uses that item; the win panel's button restarts.
+  // Pointer clicks on the stage: deduction choices, close modal, hints toggle, sound toggle,
+  // inventory slots, scene hotspots, and play-again button.
   stage.addEventListener('pointerdown', (event) => {
-    const hotspot = event.target.closest('[data-hotspot]');
-    if (hotspot) {
-      onHotspot(hotspot.dataset.hotspot);
+    const guessBtn = event.target.closest('[data-guess]');
+    if (guessBtn) {
+      onAction({ type: 'guess', id: guessBtn.dataset.guess });
+      return;
+    }
+    if (event.target.closest('[data-close-letter]')) {
+      queue.push(ACTION_CLEAR);
+      return;
+    }
+    if (event.target.closest('[data-hints]')) {
+      queue.push(ACTION_HINTS);
+      return;
+    }
+    if (event.target.closest('[data-mute]')) {
+      queue.push(ACTION_MUTE);
+      return;
+    }
+    if (event.target.closest('[data-restart]')) {
+      queue.push(ACTION_RESTART);
       return;
     }
     const slot = event.target.closest('[data-item]');
@@ -56,8 +81,9 @@ export function createInput(stage, onHotspot, onAction) {
       onAction({ type: 'select', id: slot.dataset.item });
       return;
     }
-    if (event.target.closest('[data-restart]')) {
-      queue.push(ACTION_RESTART);
+    const hotspot = event.target.closest('[data-hotspot]');
+    if (hotspot) {
+      onHotspot(hotspot.dataset.hotspot);
     }
   });
 

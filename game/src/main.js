@@ -1,11 +1,9 @@
-// Boot and the one loop: input is read every frame and the page is repainted whenever the
-// state changes. The scene itself is painted by CSS (the rings pulse, the steam rises), so
-// the loop only has to wire clicks and keys to the real action functions.
+// Boot and the one loop: input updates pure state functions and repaints the scene.
 //
-// ?seed=N fixes the decorative random seed. ?shot=cover|start|clue|play|end (with &seed=N)
-// stages that scene instead of running the loop, paints it twice and sets
-// window.__shotReady for a screenshot. ?selftest=1 plays the whole game through the real
-// action functions and writes the result into #selftest and the document title.
+// ?seed=N fixes the decorative random seed. ?shot=cover|start|letter|play|end (with &seed=N)
+// stages that scene instead of running the loop, paints it twice, and sets
+// window.__shotReady for deterministic screenshot capture. ?selftest=1 plays the full game
+// through the real action functions and writes the result into #selftest and document.title.
 
 import { createRandom, FIELD } from './config.js';
 import {
@@ -14,10 +12,18 @@ import {
   createState,
   restart,
   selectItem,
+  submitGuess,
+  toggleHints,
   toggleMute,
 } from './state.js';
 import { createAudio } from './audio.js';
-import { ACTION_CLEAR, ACTION_MUTE, ACTION_RESTART, createInput } from './input.js';
+import {
+  ACTION_CLEAR,
+  ACTION_HINTS,
+  ACTION_MUTE,
+  ACTION_RESTART,
+  createInput,
+} from './input.js';
 import { createRenderer } from './render.js';
 import { runSelfTest, stageShot } from './shots.js';
 
@@ -41,12 +47,21 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-/** Play the sound that fits what an action returned. */
+/** Play the synthesized sound that matches what an action returned. */
 function soundFor(result) {
-  if (result === 'found' || result === 'opened' || result === 'won') audio.chime(state.muted);
-  else if (result === 'hint' || result === 'greet') audio.meow(state.muted);
-  else if (result === 'locked' || result === 'need-select' || result === 'no-clue') audio.knock(state.muted);
-  else audio.blip(state.muted);
+  if (result === 'won') audio.fanfare(state.muted);
+  else if (result === 'key-found') audio.keyJingle(state.muted);
+  else if (result === 'drawer-open') audio.drawerOpen(state.muted);
+  else if (result === 'cat-happy') audio.catHappy(state.muted);
+  else if (result === 'found') audio.chime(state.muted);
+  else if (result === 'clink') audio.clink(state.muted);
+  else if (result === 'paper') audio.paper(state.muted);
+  else if (result === 'greet') audio.meow(state.muted);
+  else if (result === 'locked' || result === 'need-select' || result === 'no-clue' || result === 'wrong') {
+    audio.knock(state.muted);
+  } else {
+    audio.blip(state.muted);
+  }
 }
 
 function runShot(name) {
@@ -93,6 +108,12 @@ function runGame() {
           soundFor(result);
           renderer.render(state);
         }
+      } else if (action.type === 'guess') {
+        const result = submitGuess(state, action.id);
+        if (result) {
+          soundFor(result);
+          renderer.render(state);
+        }
       }
     },
   );
@@ -106,8 +127,12 @@ function runGame() {
       } else if (action === ACTION_MUTE) {
         toggleMute(state);
         audio.blip(state.muted);
+      } else if (action === ACTION_HINTS) {
+        toggleHints(state);
+        audio.blip(state.muted);
       } else if (action === ACTION_CLEAR) {
-        clearSelection(state);
+        const cleared = clearSelection(state);
+        if (cleared) audio.blip(state.muted);
       }
       renderer.render(state);
     }

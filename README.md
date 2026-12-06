@@ -4,23 +4,27 @@
 [![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/hanifwidi/kopi-senja-kasus-cangkir-hilang/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
 [![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/hanifwidi/kopi-senja-kasus-cangkir-hilang/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
 
-An English-language point-and-click detective game, one fully hand-painted
-SVG scene: Pakde's coffee stall at an Indonesian night market at sunset.
-Raka, the young detective, must find Pakde's missing coffee cup before the
-market closes.
+A cozy English-language point-and-click detective game painted in a single inline SVG scene:
+Pakde's Sunset Coffee stall at an Indonesian night market. Raka the young detective must
+gather clues, win over Oren the cat with warm milk, unlock a mysterious wooden drawer,
+read the wax-sealed letter, and deduce who borrowed Pakde's lucky coffee cup before closing time.
 
 ## How to play
 
-1. **Pet Oren the cat** twice — he knows something, and will point toward the sugar jar.
-2. **Open the sugar jar** — inside it hides the Brass Key.
-3. **Select the key in your bag** (or press `K`), then **click the locked wooden drawer** — inside
-   is the Secret Letter.
-4. **Click the letter in your bag** (or press `L`, or click the open drawer) — case solved!
+1. **Investigate the stall** — inspect the **empty saucer (`?`)** for cinnamon dust, check the
+   **menu board**, and talk to **Pakde** or **Raka** for leads.
+2. **Win over Oren the cat** — grab the **Warm Milk** pitcher from the counter, select it in
+   your Detective Bag (or press `W`), and serve it to **Oren**. Once fed, Oren points straight
+   at the Sugar Jar.
+3. **Unlock the wooden drawer** — open the **Sugar Jar** to find the **Brass Key**, select it
+   in your bag (or press `K`), and unlock the **Wooden Drawer** to uncover a wax-sealed letter.
+4. **Crack the case** — click **Letter** in your bag (or press `L`) to read the wax-sealed note
+   and make your final detective deduction!
 
-You can also click **Pakde** or the **empty saucer (`?`)** for extra clues.
-Click a hotspot or press `1` / `2` / `3`. `K` selects the key, `L` reads the letter, `R` restarts,
-`M` toggles sound, `Esc` cancels the selected bag item. All sounds are synthesized with
-WebAudio — no audio files, no network requests.
+Click any object in the stall (9 interactive spots), or press `1`–`5` for primary hotspots,
+`W` warm milk, `K` brass key, `L` secret letter, `H` hotspot hints, `R` restart, `M` sound,
+`Esc` close letter / cancel selection. All 10 sound effects are synthesized offline with
+WebAudio — no audio files, no external libraries, no network requests.
 
 ## Running
 
@@ -38,8 +42,8 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 The output lands in `out/`: `game/`, `screenshots/`, and `dossier.json`.
 
-## Screenshots
+## Screenshots & Self-Test
 
-`?shot=cover|start|clue|play|end` (with `&seed=1`) stages a set-up scene for
-screenshots. `?selftest=1` plays the whole game through the real action
-functions and writes the result into `#selftest` and the document title.
+`?shot=cover|start|letter|play|end` (with `&seed=1`) stages deterministic gameplay frames
+through the real state functions. `?selftest=1` plays the full puzzle chain and edge cases,
+writing `SELFTEST:PASS` into `#selftest` and the document title.
