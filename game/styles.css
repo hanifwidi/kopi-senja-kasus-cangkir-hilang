@@ -1,0 +1,247 @@
+/* Sunset Coffee: The Case of the Missing Cup — the whole look. The stage is a fixed 1280x480 box,
+   scaled to the window by main.js; the scene is the top 360 px and the dialogue, bag and
+   help bar live in the bottom band, so no overlay ever hides a hotspot. */
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1226;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 480px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  background: #241d4f;
+}
+
+#scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 360px;
+  display: block;
+}
+
+#scene text {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+}
+
+/* ---- hotspot rings: bold gold, pulsing; in shot mode frozen at full strength ---- */
+.ring { cursor: pointer; }
+.ring-hit { cursor: pointer; }
+.ring-shape {
+  fill: rgba(255, 211, 77, 0.18);
+  stroke: #ffd34d;
+  stroke-width: 4.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ringPulse 1.6s ease-in-out infinite;
+}
+.ring:hover .ring-shape { opacity: 1; }
+.ring-dot {
+  fill: #ffd34d;
+  stroke: #2b2118;
+  stroke-width: 2;
+}
+.chip rect {
+  fill: rgba(24, 16, 32, 0.88);
+  stroke: #ffd34d;
+  stroke-width: 1.5;
+}
+.chip text {
+  fill: #ffd34d;
+  font-size: 13px;
+  font-weight: 600;
+}
+body.shot .ring-shape {
+  animation: none;
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* ---- the cat's heart: pops in when Oren gives the hint ---- */
+#heart {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#heart.show { opacity: 1; transform: scale(1); }
+
+/* ---- the drawer: the door slides down, the letter peeks out, stars burst ---- */
+#drawer-door { transition: transform 0.35s ease, opacity 0.35s ease; }
+#letter-in-drawer {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#starbursts { opacity: 0; transition: opacity 0.3s ease; }
+#drawer.open #drawer-door { transform: translateY(14px); opacity: 0.55; }
+#drawer.open #letter-in-drawer { opacity: 1; transform: translateY(0); }
+#drawer.open #starbursts { opacity: 1; }
+
+/* ---- steam and string lights: gentle motion, frozen in shot mode ---- */
+.steam { animation: steamRise 2.4s ease-in-out infinite; }
+.bulb { animation: twinkle 2.8s ease-in-out infinite; }
+body.shot .steam { animation: none; opacity: 0.5; }
+body.shot .bulb { animation: none; opacity: 1; }
+body.shot #heart, body.shot #drawer-door, body.shot #letter-in-drawer, body.shot #starbursts {
+  transition: none;
+}
+
+@keyframes steamRise {
+  0% { opacity: 0; transform: translateY(4px); }
+  40% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* ---- bottom band: dialogue, bag, help bar ---- */
+#dialogue {
+  position: absolute;
+  left: 16px;
+  top: 368px;
+  width: 780px;
+  min-height: 52px;
+  box-sizing: border-box;
+  background: rgba(24, 16, 32, 0.88);
+  border: 1px solid rgba(255, 211, 77, 0.35);
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: #fff6e8;
+  font-size: 16px;
+  line-height: 1.45;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+#speaker { color: #ffd34d; font-weight: 700; flex-shrink: 0; }
+
+#inventory {
+  position: absolute;
+  right: 16px;
+  top: 368px;
+  width: 440px;
+  height: 52px;
+  box-sizing: border-box;
+  background: rgba(24, 16, 32, 0.88);
+  border: 1px solid rgba(255, 211, 77, 0.35);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+.inv-label { color: #d9c8b8; font-size: 13px; font-weight: 600; }
+.slot {
+  width: 46px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px dashed rgba(255, 246, 232, 0.25);
+  color: rgba(255, 246, 232, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  line-height: 1;
+  gap: 1px;
+}
+.slot svg { width: 20px; height: 20px; }
+.slot.empty span { visibility: hidden; }
+.slot.filled {
+  border-style: solid;
+  border-color: #ffd34d;
+  color: #ffd34d;
+  background: rgba(255, 211, 77, 0.12);
+  cursor: pointer;
+}
+.slot.selected {
+  outline: 3px solid #ffd34d;
+  background: rgba(255, 211, 77, 0.28);
+}
+
+#hintbar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 432px;
+  height: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #d9c8b8;
+  font-size: 13px;
+}
+
+/* ---- win panel ---- */
+#win-panel {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  width: 600px;
+  box-sizing: border-box;
+  background: rgba(24, 16, 32, 0.94);
+  border: 2px solid #ffd34d;
+  border-radius: 16px;
+  padding: 22px 28px;
+  text-align: center;
+  color: #fff6e8;
+  z-index: 5;
+}
+#win-panel .stars { color: #ffd34d; font-size: 30px; letter-spacing: 6px; }
+#win-panel h2 { margin: 8px 0; font-size: 34px; color: #ffd34d; letter-spacing: 2px; }
+#win-panel p { margin: 0; font-size: 16px; line-height: 1.5; }
+#win-panel button {
+  margin-top: 14px;
+  padding: 10px 22px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b2118;
+  background: #ffd34d;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ---- self-test readout and screen-reader line ---- */
+#selftest {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  background: rgba(24, 16, 32, 0.94);
+  color: #fff6e8;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  z-index: 10;
+  max-width: 900px;
+}
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
