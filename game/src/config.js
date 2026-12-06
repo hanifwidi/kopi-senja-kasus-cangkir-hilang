@@ -1,4 +1,4 @@
-// Every tuning number, colour and line of dialogue in one place. The playfield is a fixed
+// Every tuning number, color and line of dialogue in one place. The playfield is a fixed
 // 1280x480 logical area; the page scales it to the window, so no rule below depends on the
 // screen size. Randomness (cloud drift, light twinkle) is seeded, so the same seed always
 // paints the same frame.
@@ -44,11 +44,11 @@ export const PALETTE = {
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-/** The three hotspots, in keyboard order: 1 sugar jar, 2 locked drawer, 3 Oren the cat. */
+/** The three primary puzzle hotspots, in keyboard order: 1 Oren, 2 Sugar Jar, 3 Wooden Drawer. */
 export const HOTSPOTS = [
-  { id: 'jar', key: '1', label: 'Sugar Jar', cx: 752, cy: 268, rx: 50, ry: 40 },
-  { id: 'drawer', key: '2', label: 'Wooden Drawer', cx: 710, cy: 355, rx: 86, ry: 46 },
-  { id: 'cat', key: '3', label: 'Oren the Cat', cx: 215, cy: 408, rx: 64, ry: 50 },
+  { id: 'cat', key: '1', label: 'Oren the Cat', cx: 215, cy: 318, rx: 54, ry: 42 },
+  { id: 'jar', key: '2', label: 'Sugar Jar', cx: 830, cy: 208, rx: 42, ry: 34 },
+  { id: 'drawer', key: '3', label: 'Wooden Drawer', cx: 710, cy: 277, rx: 74, ry: 38 },
 ];
 
 export const ITEMS = {
@@ -60,19 +60,35 @@ export const ITEMS = {
 export const LINES = {
   intro: {
     speaker: 'Raka',
-    text: "Pakde's coffee cup is gone! The market closes soon — I have to find it.",
+    text: "Pakde's lucky coffee cup is gone! The market closes soon — I have to find it.",
+  },
+  pakde: {
+    speaker: 'Pakde',
+    text: 'My lucky cup vanished right off that saucer! Try asking Oren — that cat sees everything.',
+  },
+  pakdeThanks: {
+    speaker: 'Pakde',
+    text: 'You solved it, Detective Raka! Knowing my lucky cup is safe makes my whole evening.',
+  },
+  saucer: {
+    speaker: 'Raka',
+    text: 'Still a warm coffee ring on the saucer. Whoever took the cup was just here!',
   },
   catGreet: {
-    speaker: 'Oren',
-    text: 'Meow~ Oren winks at me, as if to say: "I know something."',
+    speaker: 'Raka',
+    text: 'Meow~ Oren purrs and winks at me. One more pet might get him to share his secret...',
   },
   catHint: {
-    speaker: 'Oren',
-    text: 'Oren stares hard at the sugar jar... as if to say: "Over there, Detective!"',
+    speaker: 'Raka',
+    text: 'Oren stares hard at the sugar jar, as if to say: "Over there, Detective!"',
   },
   catRepeat: {
-    speaker: 'Oren',
-    text: 'Oren meows softly. I think he has already told me everything.',
+    speaker: 'Raka',
+    text: 'Oren curls up and purrs softly. He has already given me his clue.',
+  },
+  jarNoClue: {
+    speaker: 'Raka',
+    text: "Just an ordinary sugar jar. Why would I dig through Pakde's sugar without a clue?",
   },
   jarFound: {
     speaker: 'Raka',
@@ -80,7 +96,15 @@ export const LINES = {
   },
   jarRepeat: {
     speaker: 'Raka',
-    text: 'The sugar jar is empty now. Nothing else is hidden here.',
+    text: 'Only sugar left in the jar. Nothing else is hidden here.',
+  },
+  keySelected: {
+    speaker: 'Raka',
+    text: 'Brass Key selected — now click the Wooden Drawer to unlock it.',
+  },
+  keyDeselected: {
+    speaker: 'Raka',
+    text: 'Put the Brass Key back in my bag.',
   },
   drawerLocked: {
     speaker: 'Raka',
@@ -88,29 +112,25 @@ export const LINES = {
   },
   drawerNeedSelect: {
     speaker: 'Raka',
-    text: 'The key is in my bag. Select the Brass Key first, then click this drawer.',
+    text: 'The key is in my bag. Click the Brass Key (or press K), then try the drawer again.',
   },
   drawerOpen: {
     speaker: 'Raka',
-    text: 'The key fits! Inside the drawer is a secret letter!',
+    text: 'The key fits! Inside the drawer is a secret letter — click it to read!',
   },
   drawerRepeat: {
     speaker: 'Raka',
-    text: 'The drawer is already open. The letter is waiting to be read.',
+    text: 'The drawer is already open. The secret letter has been read.',
   },
   letterRead: {
     speaker: 'Raka',
-    text: 'The letter says: "I borrowed the cup for tomorrow\'s brewing contest..." — Case solved!',
-  },
-  pakdeThanks: {
-    speaker: 'Pakde',
-    text: 'Wow, Detective Raka is amazing! The cup is found, and the market is saved!',
+    text: 'The letter says: "I borrowed your lucky cup for tomorrow\'s brewing contest..." — Case solved!',
   },
 };
 
 export const WIN = {
   stars: '★ ★ ★',
   title: 'CASE SOLVED!',
-  text: "Turns out Pakde's coffee cup was borrowed by the neighbour next door for tomorrow's brewing contest. Oren knew all along — he really is a true detective.",
+  text: "Turns out the stall owner next door borrowed Pakde's lucky cup for tomorrow's brewing contest. Oren knew all along — he's the real detective here!",
   prompt: 'Press R to play again',
 };

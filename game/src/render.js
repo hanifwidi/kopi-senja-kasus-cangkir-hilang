@@ -1,12 +1,15 @@
 // Drawing only: the game's state in, the page updated. The painted scene lives in
 // index.html as inline SVG; this module toggles its dynamic pieces (the heart, the drawer,
-// the starbursts), the dialogue line, the bag slots and the win panel.
+// the starbursts, completed rings), the dialogue line, the bag slots and the win panel.
 
 import { WIN } from './config.js';
 
 export function createRenderer() {
   const heart = document.getElementById('heart');
   const drawer = document.getElementById('drawer');
+  const ringCat = document.querySelector('.ring[data-hotspot="cat"]');
+  const ringJar = document.querySelector('.ring[data-hotspot="jar"]');
+  const ringDrawer = document.querySelector('.ring[data-hotspot="drawer"]');
   const speaker = document.getElementById('speaker');
   const line = document.getElementById('line');
   const slotKey = document.getElementById('slot-key');
@@ -26,6 +29,9 @@ export function createRenderer() {
   function render(state) {
     heart.classList.toggle('show', state.catPetted);
     drawer.classList.toggle('open', state.drawerOpen);
+    ringCat?.classList.toggle('done', state.catPetted);
+    ringJar?.classList.toggle('done', state.hasKey);
+    ringDrawer?.classList.toggle('done', state.won);
     speaker.textContent = state.dialogue.speaker;
     line.textContent = state.dialogue.text;
     setSlot(slotKey, state.hasKey, state.selected === 'key');

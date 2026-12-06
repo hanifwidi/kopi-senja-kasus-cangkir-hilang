@@ -34,22 +34,29 @@ html, body {
   user-select: none;
 }
 
-/* ---- hotspot rings: bold gold, pulsing; in shot mode frozen at full strength ---- */
-.ring { cursor: pointer; }
+/* ---- hotspot rings: clean gold, pulsing; completed rings dim out cleanly ---- */
+.ring { cursor: pointer; transition: opacity 0.25s ease; }
 .ring-hit { cursor: pointer; }
 .ring-shape {
-  fill: rgba(255, 211, 77, 0.18);
+  fill: rgba(255, 211, 77, 0.10);
   stroke: #ffd34d;
-  stroke-width: 4.5;
+  stroke-width: 2.8;
   transform-box: fill-box;
   transform-origin: center;
-  animation: ringPulse 1.6s ease-in-out infinite;
+  animation: ringPulse 1.8s ease-in-out infinite;
 }
-.ring:hover .ring-shape { opacity: 1; }
+.ring:hover .ring-shape {
+  opacity: 1;
+  stroke-width: 3.6;
+  fill: rgba(255, 211, 77, 0.22);
+}
+.ring.done { opacity: 0.22; }
+.ring.done:hover { opacity: 0.8; }
+.ring.done .ring-shape { animation: none; }
 .ring-dot {
   fill: #ffd34d;
   stroke: #2b2118;
-  stroke-width: 2;
+  stroke-width: 1.8;
 }
 .chip rect {
   fill: rgba(24, 16, 32, 0.88);
@@ -63,13 +70,14 @@ html, body {
 }
 body.shot .ring-shape {
   animation: none;
-  opacity: 1;
-  transform: scale(1.1);
+  opacity: 0.92;
+  transform: scale(1);
 }
+body.shot .ring.done { opacity: 0; }
 
 @keyframes ringPulse {
-  0%, 100% { opacity: 0.55; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.05); }
+  0%, 100% { opacity: 0.52; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.03); }
 }
 
 /* ---- the cat's heart: pops in when Oren gives the hint ---- */

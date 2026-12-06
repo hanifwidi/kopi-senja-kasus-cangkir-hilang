@@ -143,7 +143,7 @@
     </g>
 
     <!-- Pakde di balik meja -->
-    <g id="pakde">
+    <g id="pakde" data-hotspot="pakde" style="cursor:pointer">
       <rect x="428" y="192" width="104" height="38" fill="#efe3cc"/>
       <rect x="440" y="198" width="80" height="32" fill="#4a7a5c"/>
       <rect x="468" y="214" width="22" height="14" rx="2" fill="#3d6b4e" stroke="#35604a"/>
@@ -157,7 +157,7 @@
       <circle cx="480" cy="158" r="36" fill="#f2c49b"/>
       <path d="M445 156 A 35 35 0 0 1 515 156 Z" fill="#2e2a26"/>
       <path d="M452 150 q 8 -5 16 0" fill="none" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>
-      <path d="M476 150 q 8 -5 16 0" fill="none" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>
+      <path d="M492 150 q 8 -5 16 0" fill="none" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>
       <circle cx="460" cy="160" r="4" fill="#2b2118"/>
       <circle cx="500" cy="160" r="4" fill="#2b2118"/>
       <circle cx="462" cy="158" r="1.5" fill="#fff"/>
@@ -195,9 +195,9 @@
     </g>
 
     <!-- piring kosong si cangkir hilang -->
-    <g id="saucer">
+    <g id="saucer" data-hotspot="saucer" style="cursor:pointer">
       <ellipse cx="960" cy="229" rx="42" ry="8" fill="#e8dcc8" stroke="#b09a7a" stroke-width="2"/>
-      <text x="960" y="218" text-anchor="middle" font-size="34" font-weight="800" fill="#b3541e">?</text>
+      <text x="960" y="218" text-anchor="middle" font-size="36" font-weight="800" fill="#ffd34d" stroke="#2b2118" stroke-width="2.5" paint-order="stroke">?</text>
     </g>
 
     <!-- toples gula -->
@@ -300,27 +300,27 @@
     <g class="ring" data-hotspot="jar">
       <ellipse class="ring-hit" cx="830" cy="208" rx="56" ry="46" fill="#000" fill-opacity="0"/>
       <ellipse class="ring-shape" cx="830" cy="208" rx="42" ry="34"/>
-      <circle class="ring-dot" cx="830" cy="174" r="6"/>
-      <g class="chip"><rect x="774" y="138" width="112" height="24" rx="12"/><text x="830" y="154" text-anchor="middle">1 · Sugar Jar</text></g>
+      <circle class="ring-dot" cx="830" cy="174" r="5"/>
+      <g class="chip"><rect x="770" y="138" width="120" height="24" rx="12"/><text x="830" y="154" text-anchor="middle">2 · Sugar Jar</text></g>
     </g>
     <g class="ring" data-hotspot="drawer">
       <ellipse class="ring-hit" cx="710" cy="277" rx="88" ry="50" fill="#000" fill-opacity="0"/>
       <ellipse class="ring-shape" cx="710" cy="277" rx="74" ry="38"/>
-      <circle class="ring-dot" cx="636" cy="277" r="6"/>
-      <g class="chip"><rect x="650" y="206" width="120" height="24" rx="12"/><text x="710" y="222" text-anchor="middle">2 · Wooden Drawer</text></g>
+      <circle class="ring-dot" cx="636" cy="277" r="5"/>
+      <g class="chip"><rect x="634" y="206" width="152" height="24" rx="12"/><text x="710" y="222" text-anchor="middle">3 · Wooden Drawer</text></g>
     </g>
     <g class="ring" data-hotspot="cat">
       <ellipse class="ring-hit" cx="215" cy="318" rx="68" ry="54" fill="#000" fill-opacity="0"/>
       <ellipse class="ring-shape" cx="215" cy="318" rx="54" ry="42"/>
-      <circle class="ring-dot" cx="269" cy="318" r="6"/>
-      <g class="chip"><rect x="34" y="306" width="132" height="24" rx="12"/><text x="100" y="322" text-anchor="middle">3 · Oren the Cat</text></g>
+      <circle class="ring-dot" cx="269" cy="318" r="5"/>
+      <g class="chip"><rect x="30" y="306" width="140" height="24" rx="12"/><text x="100" y="322" text-anchor="middle">1 · Oren the Cat</text></g>
     </g>
   </svg>
 
   <!-- bilah dialog -->
   <div id="dialogue" role="status" aria-live="polite">
     <span id="speaker">Raka</span>
-    <span id="line">Pakde's coffee cup is gone! The market closes soon — I have to find it.</span>
+    <span id="line">Pakde's lucky coffee cup is gone! The market closes soon — I have to find it.</span>
   </div>
 
   <!-- tas detektif -->
@@ -338,7 +338,7 @@
 
   <!-- help bar -->
   <div id="hintbar">
-    <span>Click a hotspot or press 1 / 2 / 3 &nbsp;•&nbsp; R restart &nbsp;•&nbsp; M sound &nbsp;•&nbsp; Esc cancel selection</span>
+    <span>Click objects or press 1 / 2 / 3 &nbsp;•&nbsp; K key &nbsp;•&nbsp; L letter &nbsp;•&nbsp; R restart &nbsp;•&nbsp; M sound &nbsp;•&nbsp; Esc cancel</span>
     <span id="sound-state">Sound: on</span>
   </div>
 
@@ -346,7 +346,7 @@
   <div id="win-panel" hidden>
     <div class="stars">★ ★ ★</div>
     <h2>CASE SOLVED!</h2>
-    <p id="win-text">Turns out Pakde's coffee cup was borrowed by the neighbour next door for tomorrow's brewing contest. Oren knew all along — he really is a true detective.</p>
+    <p id="win-text">Turns out the stall owner next door borrowed Pakde's lucky cup for tomorrow's brewing contest. Oren knew all along — he's the real detective here!</p>
     <button type="button" data-restart>Play again (R)</button>
   </div>
 

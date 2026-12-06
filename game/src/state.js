@@ -26,9 +26,22 @@ export function restart(state) {
   Object.assign(state, fresh);
 }
 
-/** Pick up (or put down) an inventory item. */
+/**
+ * Use or toggle an inventory item. Empty slots are ignored. Clicking the Secret Letter reads
+ * it directly and solves the case; clicking the Brass Key selects or deselects it with a hint.
+ */
 export function selectItem(state, id) {
-  state.selected = state.selected === id ? null : id;
+  if (id === 'letter') {
+    if (!state.hasLetter) return null;
+    return readLetter(state);
+  }
+  if (id === 'key') {
+    if (!state.hasKey) return null;
+    state.selected = state.selected === 'key' ? null : 'key';
+    state.dialogue = state.selected === 'key' ? LINES.keySelected : LINES.keyDeselected;
+    return 'select';
+  }
+  return null;
 }
 
 /** Clear the selected inventory item. */
@@ -43,8 +56,8 @@ export function toggleMute(state) {
 }
 
 /**
- * Pet Oren. First pet: a greeting. Second pet: the heart appears and Oren gives the hint.
- * Later pets: a short repeat line.
+ * Pet Oren. First pet: a greeting hinting to pet him again. Second pet: the heart appears and
+ * Oren points toward the sugar jar. Later pets: a short repeat line.
  */
 export function petCat(state) {
   if (!state.catGreeted) {
@@ -61,11 +74,15 @@ export function petCat(state) {
   return 'repeat';
 }
 
-/** Look inside the sugar jar: the Brass Key is hidden in the sugar. */
+/** Look inside the sugar jar: Raka only digs in after Oren points him there. */
 export function openSugarJar(state) {
   if (state.hasKey) {
     state.dialogue = LINES.jarRepeat;
     return 'repeat';
+  }
+  if (!state.catPetted) {
+    state.dialogue = LINES.jarNoClue;
+    return 'no-clue';
   }
   state.hasKey = true;
   state.dialogue = LINES.jarFound;
@@ -103,8 +120,21 @@ export function openDrawer(state) {
 export function readLetter(state) {
   if (!state.hasLetter || state.won) return 'repeat';
   state.won = true;
+  state.selected = null;
   state.dialogue = LINES.letterRead;
   return 'won';
+}
+
+/** Talk to Pakde behind the counter. */
+export function talkToPakde(state) {
+  state.dialogue = state.won ? LINES.pakdeThanks : LINES.pakde;
+  return 'talk';
+}
+
+/** Inspect the empty saucer where Pakde's cup used to be. */
+export function inspectSaucer(state) {
+  state.dialogue = LINES.saucer;
+  return 'inspect';
 }
 
 /** Route a hotspot id to its action. */
@@ -112,5 +142,7 @@ export function actOnHotspot(state, id) {
   if (id === 'jar') return openSugarJar(state);
   if (id === 'drawer') return openDrawer(state);
   if (id === 'cat') return petCat(state);
+  if (id === 'pakde') return talkToPakde(state);
+  if (id === 'saucer') return inspectSaucer(state);
   return null;
 }

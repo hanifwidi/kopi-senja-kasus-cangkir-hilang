@@ -11,14 +11,15 @@ market closes.
 
 ## How to play
 
-1. **Pet Oren the cat** — he knows something, and will point toward the sugar jar.
+1. **Pet Oren the cat** twice — he knows something, and will point toward the sugar jar.
 2. **Open the sugar jar** — inside it hides the Brass Key.
-3. **Select the key in your bag**, then **click the locked wooden drawer** — inside
+3. **Select the key in your bag** (or press `K`), then **click the locked wooden drawer** — inside
    is the Secret Letter.
-4. **Read the letter** — case solved!
+4. **Click the letter in your bag** (or press `L`, or click the open drawer) — case solved!
 
-Click a hotspot or press `1` / `2` / `3`. `R` restarts, `M` toggles sound,
-`Esc` cancels the selected bag item. All sounds are synthesised with
+You can also click **Pakde** or the **empty saucer (`?`)** for extra clues.
+Click a hotspot or press `1` / `2` / `3`. `K` selects the key, `L` reads the letter, `R` restarts,
+`M` toggles sound, `Esc` cancels the selected bag item. All sounds are synthesized with
 WebAudio — no audio files, no network requests.
 
 ## Running
@@ -39,6 +40,6 @@ The output lands in `out/`: `game/`, `screenshots/`, and `dossier.json`.
 
 ## Screenshots
 
-`?shot=start|clue|play|end` (with `&seed=1`) stages a set-up scene for
+`?shot=cover|start|clue|play|end` (with `&seed=1`) stages a set-up scene for
 screenshots. `?selftest=1` plays the whole game through the real action
 functions and writes the result into `#selftest` and the document title.

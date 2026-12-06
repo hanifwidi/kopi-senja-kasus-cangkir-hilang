@@ -2,7 +2,7 @@
 // state changes. The scene itself is painted by CSS (the rings pulse, the steam rises), so
 // the loop only has to wire clicks and keys to the real action functions.
 //
-// ?seed=N fixes the decorative random seed. ?shot=start|clue|play|end (with &seed=N)
+// ?seed=N fixes the decorative random seed. ?shot=cover|start|clue|play|end (with &seed=N)
 // stages that scene instead of running the loop, paints it twice and sets
 // window.__shotReady for a screenshot. ?selftest=1 plays the whole game through the real
 // action functions and writes the result into #selftest and the document title.
@@ -33,7 +33,7 @@ const state = createState();
 const renderer = createRenderer();
 const audio = createAudio();
 
-/** Scale the fixed 1280x480 stage to the window, centred. */
+/** Scale the fixed 1280x480 stage to the window, centered. */
 function resize() {
   const scale = Math.min(window.innerWidth / FIELD.width, window.innerHeight / FIELD.height);
   stage.style.setProperty('--s', String(scale));
@@ -45,7 +45,7 @@ resize();
 function soundFor(result) {
   if (result === 'found' || result === 'opened' || result === 'won') audio.chime(state.muted);
   else if (result === 'hint' || result === 'greet') audio.meow(state.muted);
-  else if (result === 'locked' || result === 'need-select') audio.knock(state.muted);
+  else if (result === 'locked' || result === 'need-select' || result === 'no-clue') audio.knock(state.muted);
   else audio.blip(state.muted);
 }
 
@@ -81,14 +81,18 @@ function runGame() {
     stage,
     (hotspotId) => {
       const result = actOnHotspot(state, hotspotId);
-      soundFor(result);
-      renderer.render(state);
+      if (result) {
+        soundFor(result);
+        renderer.render(state);
+      }
     },
     (action) => {
       if (action.type === 'select') {
-        selectItem(state, action.id);
-        audio.blip(state.muted);
-        renderer.render(state);
+        const result = selectItem(state, action.id);
+        if (result) {
+          soundFor(result);
+          renderer.render(state);
+        }
       }
     },
   );
